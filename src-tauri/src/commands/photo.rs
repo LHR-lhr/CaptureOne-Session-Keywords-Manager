@@ -14,6 +14,11 @@ impl AppContext {
         Self(Mutex::new(Some(Arc::new(library))))
     }
 
+    #[cfg(test)]
+    pub(crate) fn close_library(&self) {
+        self.0.lock().take();
+    }
+
     fn open(&self) -> Result<Arc<AppState>, AppError> {
         let mut state = self.0.lock();
         if let Some(app) = &*state {

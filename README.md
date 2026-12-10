@@ -29,6 +29,21 @@ The app stores its keyword index, recent scan paths, and recovery snapshots in `
 
 To remove the index, recent paths, snapshots, and historical edits from this device, select **Clear local data** and confirm. This action only removes the app’s own library data.
 
+## Downloads and releases
+
+Download the Windows x64 `.exe` installer or the universal macOS `.dmg` for Apple Silicon and Intel from [GitHub Releases](https://github.com/LHR-lhr/CaptureOne-Session-Keywords-Manager/releases). Windows installers are unsigned and macOS apps use an ad-hoc signature. The operating system may prompt on first launch.
+
+Each push to `main` produces one release, starting at **`v0.1.0-beta`**. The highest applicable change across all commits in the push determines the bump.
+
+| Commit message | Version change |
+| --- | --- |
+| `fix:`, `docs:`, `ci:`, or other routine changes | Patch, e.g. `v0.1.0-beta` → `v0.1.1-beta` |
+| `feat:` or `feat(scope):` | Minor, e.g. `v0.1.1-beta` → `v0.2.0-beta` |
+| A type with `!` or a body line starting with `BREAKING CHANGE:` | Minor during `0.x`, major after the first stable release |
+| A maintainer uses the exact commit subject `release: 1.0.0` | Promote the beta to `v1.0.0` |
+
+Every `0.x` version carries the `-beta` suffix and is marked as a GitHub prerelease. Actions stamps the frontend, Rust and Tauri versions in the build checkout. Once tests and packaging succeed on both platforms, the publish job tags the pushed commit, uploads both installers, and publishes the release. Rerunning a failed workflow uses the same version.
+
 ## Development
 
 The app uses Rust and Tauri 2 with a React and TypeScript frontend. For the commands below, use Node.js 22.12 or later, pnpm, Rust with Cargo, and the native build prerequisites for Tauri 2 on your platform. Run commands from the repository root.

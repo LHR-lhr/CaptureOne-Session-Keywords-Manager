@@ -1,0 +1,137 @@
+name: Desktop release
+# The version job uses this boundary if it needs to replay an untagged push.
+run-name: Desktop release after ${{ github.event.before }}
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test release rules
+        run: python3 -m unittest discover -s .github/release -p 'test_*.py'
+      - name: Determine release version
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: python3 .github/release/version.py "$BEFORE" "$GITHUB_SHA"
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            installer: nsis/*.exe
+            filename: windows-x64.exe
+          - os: macos-latest
+            target: universal-apple-darwin
+            bundle: dmg
+            installer: dmg/*.dmg
+            filename: macos-universal.dmg
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 8.15.1
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Prepare Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup override set stable
+      - name: Install both macOS targets
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Stamp package versions
+        run: python .github/release/stamp.py "$VERSION"
+      - name: Test frontend
+        run: node --experimental-strip-types --test tests/library-index.test.mjs
+      - name: Test Rust
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Build installer
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+        run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} -- --locked
+      - name: Verify the app inside the macOS disk image
+        if: runner.os == 'macOS'
+        run: |
+          image=(src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
+          mount="$RUNNER_TEMP/release-volume"
+          mkdir "$mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "${image[0]}"
+          trap 'hdiutil detach "$mount"' EXIT
+          app=("$mount"/*.app)
+          for arch in arm64 x86_64; do
+            lipo "${app[0]}/Contents/MacOS/capture-one-keywords-manager" -verify_arch "$arch"
+          done
+          codesign --verify --strict "${app[0]}"
+      - name: Collect installer
+        run: |
+          shopt -s nullglob
+          files=(src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.installer }})
+          [[ ${#files[@]} == 1 && -s "${files[0]}" ]]
+          mkdir -p installers
+          cp "${files[0]}" "installers/CaptureOne-Keywords-v${VERSION}-${{ matrix.filename }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: installers/*
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: installers
+          merge-multiple: true
+      - name: Tag the tested commit and publish both installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          BEFORE: ${{ github.event.before }}
+        run: bash .github/release/publish.sh

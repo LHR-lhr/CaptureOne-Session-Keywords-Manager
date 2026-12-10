@@ -29,6 +29,21 @@
 
 点击**清除本地数据**并确认后，应用会移除当前设备上的索引、最近路径、快照和历史编辑记录。清理范围仅限本应用的词库数据。
 
+## 下载与发布
+
+在 [GitHub Releases](https://github.com/LHR-lhr/CaptureOne-Session-Keywords-Manager/releases) 下载 Windows x64 的 `.exe` 安装包或支持 Apple Silicon 和 Intel 的 macOS 通用版 `.dmg`。Windows 安装包没有发行者签名，macOS 应用使用临时签名（ad hoc），首次打开时系统可能要求确认。
+
+每次推送到 `main` 发布一个版本，首次为 **`v0.1.0-beta`**。同一次推送包含多个提交时取最高升级级别。
+
+| 提交信息 | 版本变化 |
+| --- | --- |
+| `fix:`、`docs:`、`ci:` 或其他普通改动 | 修订号加一，例如 `v0.1.0-beta` → `v0.1.1-beta` |
+| `feat:` 或 `feat(范围):` | 次版本号加一，例如 `v0.1.1-beta` → `v0.2.0-beta` |
+| 类型后带 `!` 或正文含以 `BREAKING CHANGE:` 开头的行 | 在 `0.x` 升次版本，进入稳定版后升主版本 |
+| 维护者使用完整提交标题 `release: 1.0.0` | 从 Beta 进入首个稳定版 `v1.0.0` |
+
+所有 `0.x` 版本都带 `-beta` 并标记为 GitHub 预发布。Actions 在构建时将版本写入前端、Rust 和 Tauri 配置。两个平台的测试和打包都成功后，发布任务在本次推送的提交上打 tag，上传两个安装包，再公开 Release。失败后可在 Actions 重跑原任务并沿用相同版本。
+
 ## 开发
 
 项目使用 Rust 和 Tauri 2，前端使用 React 和 TypeScript。运行下列命令需要 Node.js 22.12 或更高版本、pnpm、Rust 和 Cargo，以及当前平台构建 Tauri 2 应用所需的原生开发环境。所有命令均在项目根目录执行。

@@ -346,10 +346,9 @@ fn desktop_ipc_returns_session_statistics_without_photo_rows() {
     Fixture::sidecar(&dir, "one.raw", "First");
     Fixture::sidecar(&dir, "two.raw", "Second");
 
+    let context = Arc::new(crate::commands::AppContext::with_library(fixture.app()));
     let app = crate::register_commands(test::mock_builder())
-        .manage(Arc::new(crate::commands::AppContext::with_library(
-            fixture.app(),
-        )))
+        .manage(context.clone())
         .build(test::mock_context(test::noop_assets()))
         .unwrap();
     let view = WebviewWindowBuilder::new(&app, "main", Default::default())
@@ -400,6 +399,9 @@ fn desktop_ipc_returns_session_statistics_without_photo_rows() {
         invoke("get_keywords", json!({"sortByUsage":true})),
         json!([])
     );
+    // The mock webview retains managed state. Release the lock before Windows removes the fixture.
+    context.close_library();
+    assert!(AppState::open(fixture.data.clone()).is_ok());
 }
 
 #[test]
