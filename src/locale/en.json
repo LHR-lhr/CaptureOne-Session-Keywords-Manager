@@ -1,0 +1,84 @@
+{
+  "app": {
+    "loading": "Loading...",
+    "retry": "Retry",
+    "dismiss": "Dismiss",
+    "recovered": "Loaded the previous readable local snapshot.",
+    "clear": "Clear local data",
+    "cancel": "Cancel",
+    "confirmClear": "Clear the local index, saved snapshots and recent paths?",
+    "title": "Keyword Workspace"
+  },
+  "theme": {
+    "label": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "scan": {
+    "selectPath": "Select Photo Directory",
+    "reScan": "Rescan",
+    "progress": "Checked {{count}} sidecar files",
+    "totalSessions": "{{count}} sessions",
+    "totalKeywords": "{{count}} keywords",
+    "switchRoot": "Switch directories and recount keywords?",
+    "summary": "Scanned {{total_sessions}} sessions and found {{total_keywords}} distinct keywords.",
+    "failures": "Files with read or parse errors: {{count}}."
+  },
+  "view": {
+    "bySession": "By Session",
+    "byKeyword": "By Keyword",
+    "prev": "Previous",
+    "next": "Next",
+    "grouping": "Statistics view",
+    "searchSessions": "Search sessions by name or path",
+    "searchKeywords": "Search keywords",
+    "noMatches": "No matches.",
+    "noSessions": "Choose a folder containing Capture One sessions to browse its keywords.",
+    "noKeywords": "No keywords found.",
+    "pages": "Statistics pages",
+    "detail": "Statistics details",
+    "welcome": "Open a photo directory"
+  },
+  "keyword": {
+    "allKeywords": "All Keywords",
+    "name": "Keyword",
+    "photos": "Associated photos",
+    "overview": "Keyword overview",
+    "sessions": "Matching sessions",
+    "containing": "Sessions with this keyword"
+  },
+  "session": {
+    "allSessions": "All Sessions",
+    "name": "Session",
+    "keywordCount": "Distinct keywords",
+    "tree": "Session folders",
+    "overview": "Session overview",
+    "taggedPhotos": "Photos with keywords",
+    "terms": "Keyword usage",
+    "taggedShare": "Share of tagged photos",
+    "empty": "No sessions found in this folder."
+  },
+  "dialog": {
+    "selectPhotoRoot": "Select Photo Root Directory"
+  },
+  "error": {
+    "UNKNOWN": "Unknown error",
+    "INVALID_PARAMS": "Invalid parameters",
+    "NOT_FOUND": "Not found",
+    "ALREADY_EXISTS": "Already exists",
+    "PATH_NOT_ACCESSIBLE": "Path not accessible",
+    "FILE_READ_FAILED": "File read failed",
+    "FILE_WRITE_FAILED": "File write failed",
+    "FILE_CORRUPTED": "File corrupted",
+    "SCAN_IN_PROGRESS": "Scan in progress",
+    "SCAN_FAILED": "Scan failed",
+    "NO_VALID_PATH": "Invalid path",
+    "PARSE_FAILED": "Parse failed",
+    "INVALID_FORMAT": "Invalid format",
+    "STORAGE_READ_FAILED": "Storage read failed",
+    "STORAGE_WRITE_FAILED": "Storage write failed",
+    "DATA_CORRUPTED": "Data corrupted",
+    "SCAN_CANCELLED": "Scan cancelled."
+  }
+}

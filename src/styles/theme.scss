@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --canvas: #f3f6fc;
+  --surface: #fff;
+  --subtle: #f0f4fa;
+  --hover: #e7effa;
+  --sidebar: #eaf0f9;
+  --inset: #dce5f2;
+  --line: #d2deed;
+  --control-line: #adbed5;
+  --ink: #172943;
+  --muted: #4d617c;
+  --accent: #174fb3;
+  --primary: #205acf;
+  --primary-hover: #1649b0;
+  --on-primary: #fff;
+  --focus: #2064d5;
+  --selection: #d7e7ff;
+  --blue-tint: #e8f2ff;
+  --blue-chip: #d0e3ff;
+  --indigo-tint: #eef0ff;
+  --indigo-chip: #dde1ff;
+  --indigo: #4a4eaa;
+  --bar: #3875dc;
+  --error-ink: #923a19;
+  --error-bg: #fff0e8;
+}
+
+@mixin dark-palette {
+  color-scheme: dark;
+  --canvas: #0e1625;
+  --surface: #182438;
+  --subtle: #1b2a40;
+  --hover: #223651;
+  --sidebar: #131f32;
+  --inset: #0c1729;
+  --line: #2c405a;
+  --control-line: #516783;
+  --ink: #e5eeff;
+  --muted: #a6b9d3;
+  --accent: #91beff;
+  --primary: #2a60cf;
+  --primary-hover: #336bdc;
+  --on-primary: #fff;
+  --focus: #79b1ff;
+  --selection: #203d65;
+  --blue-tint: #172d49;
+  --blue-chip: #254773;
+  --indigo-tint: #242b49;
+  --indigo-chip: #353f68;
+  --indigo: #bcc6ff;
+  --bar: #72a9ff;
+  --error-ink: #ffb998;
+  --error-bg: #3a2729;
+}
+
+:root[data-theme="dark"] {
+  @include dark-palette;
+}
+
+// System mode responds live without storing the operating system's current choice.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    @include dark-palette;
+  }
+}

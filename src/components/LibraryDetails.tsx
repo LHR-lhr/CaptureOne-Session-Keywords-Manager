@@ -1,0 +1,243 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowUpRight,
+  FolderOpen,
+  Images,
+  Layers,
+  Tag,
+  Tags,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { KeywordInfo, SessionKeywords } from "../types";
+import type { SessionMatch } from "./libraryIndex";
+import { Pagination, PAGE_SIZE } from "./Pagination";
+import styles from "./details.module.scss";
+
+function Heading({
+  icon: Icon,
+  label,
+  name,
+  path,
+}: {
+  icon: LucideIcon;
+  label: string;
+  name: string;
+  path?: string;
+}) {
+  return (
+    <header className={styles.heading}>
+      <div className={styles.context}>
+        <Icon size={16} aria-hidden />
+        {label}
+      </div>
+      <h1>{name}</h1>
+      {path && <p className={styles.path}>{path}</p>}
+    </header>
+  );
+}
+
+function Metric({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+}) {
+  return (
+    <div className={styles.metric}>
+      <span className={styles.metricIcon}>
+        <Icon size={19} aria-hidden />
+      </span>
+      <div>
+        <dt>{label}</dt>
+        <dd>{value.toLocaleString()}</dd>
+      </div>
+    </div>
+  );
+}
+
+function Results<T>({
+  title,
+  items,
+  columns,
+  renderRow,
+}: {
+  title: string;
+  items: T[];
+  columns: string[];
+  renderRow: (item: T) => ReactNode;
+}) {
+  const { t } = useTranslation();
+  const [requestedPage, setPage] = useState(0);
+  const page = Math.max(
+    0,
+    Math.min(requestedPage, Math.ceil(items.length / PAGE_SIZE) - 1),
+  );
+  return (
+    <section className={styles.results}>
+      <h2>{title}</h2>
+      {!items.length ? (
+        <div className={styles.emptyTable}>
+          <Tags size={22} aria-hidden />
+          <p>{t("view.noKeywords")}</p>
+        </div>
+      ) : (
+        <>
+          <table aria-label={title}>
+            <thead>
+              <tr>
+                {columns.map((label) => (
+                  <th key={label} scope="col">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {items
+                .slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+                .map(renderRow)}
+            </tbody>
+          </table>
+          <Pagination page={page} count={items.length} onPage={setPage} />
+        </>
+      )}
+    </section>
+  );
+}
+
+export function SessionDetails({
+  session,
+  openKeyword,
+}: {
+  session: SessionKeywords;
+  openKeyword: (id: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const percent = new Intl.NumberFormat(i18n.language, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
+  return (
+    <>
+      <Heading
+        icon={FolderOpen}
+        label={t("session.overview")}
+        name={session.name}
+        path={session.path}
+      />
+      <dl className={styles.metrics}>
+        <Metric
+          icon={Tags}
+          label={t("session.keywordCount")}
+          value={session.keywords.length}
+        />
+        <Metric
+          icon={Images}
+          label={t("session.taggedPhotos")}
+          value={session.tagged_photo_count}
+        />
+      </dl>
+      <Results
+        title={t("session.terms")}
+        items={session.keywords}
+        columns={[
+          t("keyword.name"),
+          t("keyword.photos"),
+          t("session.taggedShare"),
+        ]}
+        renderRow={(term) => {
+          const share = term.photo_count / session.tagged_photo_count;
+          return (
+            <tr key={term.id}>
+              <th scope="row">
+                <button
+                  className={styles.link}
+                  onClick={() => openKeyword(term.id)}
+                >
+                  <Tag size={14} aria-hidden />
+                  {term.display_name}
+                  <ArrowUpRight
+                    size={13}
+                    aria-hidden
+                    className={styles.arrow}
+                  />
+                </button>
+              </th>
+              <td>{term.photo_count.toLocaleString()}</td>
+              <td>
+                <span className={styles.coverage}>
+                  <span className={styles.track} aria-hidden>
+                    <i style={{ width: share * 100 + "%" }} />
+                  </span>
+                  {percent.format(share)}
+                </span>
+              </td>
+            </tr>
+          );
+        }}
+      />
+    </>
+  );
+}
+
+export function KeywordDetails({
+  keyword,
+  matches,
+  openSession,
+}: {
+  keyword: KeywordInfo;
+  matches: SessionMatch[];
+  openSession: (path: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Heading
+        icon={Tag}
+        label={t("keyword.overview")}
+        name={keyword.display_name}
+      />
+      <dl className={styles.metrics}>
+        <Metric
+          icon={Layers}
+          label={t("keyword.sessions")}
+          value={matches.length}
+        />
+        <Metric
+          icon={Images}
+          label={t("keyword.photos")}
+          value={keyword.photo_count}
+        />
+      </dl>
+      <Results
+        title={t("keyword.containing")}
+        items={matches}
+        columns={[t("session.name"), t("keyword.photos")]}
+        renderRow={({ session, photoCount }) => (
+          <tr key={session.path}>
+            <th scope="row">
+              <button
+                className={styles.link}
+                title={session.path}
+                onClick={() => openSession(session.path)}
+              >
+                <FolderOpen size={15} aria-hidden />
+                <span>
+                  {session.name}
+                  <small>{session.path}</small>
+                </span>
+                <ArrowUpRight size={13} aria-hidden className={styles.arrow} />
+              </button>
+            </th>
+            <td>{photoCount.toLocaleString()}</td>
+          </tr>
+        )}
+      />
+    </>
+  );
+}

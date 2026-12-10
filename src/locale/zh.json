@@ -1,0 +1,84 @@
+{
+  "app": {
+    "loading": "加载中...",
+    "retry": "重试",
+    "dismiss": "关闭",
+    "recovered": "已载入上一份可用的本地快照。",
+    "clear": "清除本地数据",
+    "cancel": "取消",
+    "confirmClear": "确定清除本应用的索引、历史快照和路径记录？",
+    "title": "关键词工作台"
+  },
+  "theme": {
+    "label": "外观主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "scan": {
+    "selectPath": "选择照片目录",
+    "reScan": "重新扫描",
+    "progress": "已检查 {{count}} 个侧车文件",
+    "totalSessions": "共 {{count}} 个会话",
+    "totalKeywords": "共 {{count}} 个关键词",
+    "switchRoot": "切换到这个目录并重新统计关键词？",
+    "summary": "已扫描 {{total_sessions}} 个会话，提取到 {{total_keywords}} 个不同关键词。",
+    "failures": "读取或解析失败 {{count}} 个文件。"
+  },
+  "view": {
+    "bySession": "按会话查看",
+    "byKeyword": "按关键词查看",
+    "prev": "上一页",
+    "next": "下一页",
+    "grouping": "统计视图",
+    "searchSessions": "搜索会话名称或路径",
+    "searchKeywords": "搜索关键词",
+    "noMatches": "没有匹配结果。",
+    "noSessions": "选择包含 Capture One 会话的文件夹，即可浏览关键词。",
+    "noKeywords": "没有提取到关键词。",
+    "pages": "统计分页",
+    "detail": "统计详情",
+    "welcome": "打开照片目录"
+  },
+  "keyword": {
+    "allKeywords": "所有关键词",
+    "name": "关键词",
+    "photos": "关联照片数",
+    "overview": "关键词概览",
+    "sessions": "包含该词的会话数",
+    "containing": "包含该关键词的会话"
+  },
+  "session": {
+    "allSessions": "所有会话",
+    "name": "会话",
+    "keywordCount": "不同关键词数",
+    "tree": "会话目录",
+    "overview": "会话概览",
+    "taggedPhotos": "有关键词的照片",
+    "terms": "关键词使用统计",
+    "taggedShare": "占已标记照片",
+    "empty": "目录下没有找到会话。"
+  },
+  "dialog": {
+    "selectPhotoRoot": "选择照片根目录"
+  },
+  "error": {
+    "UNKNOWN": "未知错误",
+    "INVALID_PARAMS": "参数错误",
+    "NOT_FOUND": "未找到",
+    "ALREADY_EXISTS": "已存在",
+    "PATH_NOT_ACCESSIBLE": "无法访问路径",
+    "FILE_READ_FAILED": "文件读取失败",
+    "FILE_WRITE_FAILED": "文件写入失败",
+    "FILE_CORRUPTED": "文件损坏",
+    "SCAN_IN_PROGRESS": "扫描进行中",
+    "SCAN_FAILED": "扫描失败",
+    "NO_VALID_PATH": "无效路径",
+    "PARSE_FAILED": "解析失败",
+    "INVALID_FORMAT": "格式无效",
+    "STORAGE_READ_FAILED": "存储读取失败",
+    "STORAGE_WRITE_FAILED": "存储写入失败",
+    "DATA_CORRUPTED": "数据损坏",
+    "SCAN_CANCELLED": "扫描已取消。"
+  }
+}
