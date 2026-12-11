@@ -161,14 +161,16 @@ fn inventory(root: &Path) -> BTreeMap<PathBuf, (SystemTime, Vec<u8>)> {
         .into_iter()
         .map(|e| {
             let entry = e.unwrap();
-            let bytes = if entry.file_type().is_file() {
+            // Windows directory listings can cache older timestamps. Stat each path for the snapshot.
+            let metadata = fs::symlink_metadata(entry.path()).unwrap();
+            let bytes = if metadata.is_file() {
                 fs::read(entry.path()).unwrap()
             } else {
                 Vec::new()
             };
             (
                 entry.path().strip_prefix(root).unwrap().to_owned(),
-                (entry.metadata().unwrap().modified().unwrap(), bytes),
+                (metadata.modified().unwrap(), bytes),
             )
         })
         .collect()
