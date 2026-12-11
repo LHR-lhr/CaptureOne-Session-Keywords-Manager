@@ -52,11 +52,12 @@ class ReleaseVersions(unittest.TestCase):
         def version(head):
             return release_version(boundaries[head], head, boundaries.get)
 
-        # Even in reverse completion order, each push gets its own version.
+        # A failed first build leaves the starting version available for a fixed push.
+        self.assertEqual(version(first), "0.1.0-beta")
+        self.assertEqual(version(second), "0.1.0-beta")
+        git("tag", "-a", "v0.1.0-beta", first, "-m", "first")
         self.assertEqual(version(third), "0.2.1-beta")
         self.assertEqual(version(second), "0.2.0-beta")
-        self.assertEqual(version(first), "0.1.0-beta")
-        git("tag", "-a", "v0.1.0-beta", first, "-m", "first")
         git("tag", "v0.2.1-beta", third)
         self.assertEqual(version(second), "0.2.0-beta")
         self.assertEqual(version(third), "0.2.1-beta")

@@ -66,6 +66,10 @@ def release_version(before, head, lookup=previous_boundary):
                 raise ValueError(f"Multiple release tags point to {sha}")
             tags[sha] = tag[1:]
 
+    # Release runs are queued. A failed bootstrap did not create a tag.
+    if not tags:
+        return "0.1.0-beta"
+
     ranges = []
     while True:
         if head in tags:

@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Keep an unpublished first version available for the next successful push.
+concurrency:
+  group: desktop-release-main
+  queue: max
+
 jobs:
   version:
     if: ${{ !github.event.deleted }}
@@ -43,7 +48,7 @@ jobs:
             bundle: nsis
             installer: nsis/*.exe
             filename: windows-x64.exe
-          - os: macos-latest
+          - os: macos-26-intel
             target: universal-apple-darwin
             bundle: dmg
             installer: dmg/*.dmg
@@ -118,8 +123,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    concurrency:
-      group: publish-${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
