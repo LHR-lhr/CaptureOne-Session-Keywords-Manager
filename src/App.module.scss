@@ -13,6 +13,10 @@
 :global(*) {
   box-sizing: border-box;
 }
+:global(:root),
+:global(body) {
+  overscroll-behavior: none;
+}
 :global(body) {
   margin: 0;
 }
@@ -51,6 +55,7 @@
   flex: none;
   max-height: 34vh;
   overflow-y: auto;
+  overscroll-behavior: none;
   padding-inline: 14px;
 }
 .notices > div,

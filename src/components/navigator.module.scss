@@ -15,6 +15,7 @@
   min-height: 0;
   padding: 14px 12px 10px;
   overflow-y: auto;
+  overscroll-behavior: none;
   border-radius: 21px;
   color: var(--ink);
   :focus-visible {
@@ -107,6 +108,7 @@
 .listArea {
   flex: 1;
   overflow: auto;
+  overscroll-behavior: none;
   min-height: 36px;
   scrollbar-color: var(--control-line) transparent;
 }
@@ -244,6 +246,7 @@
 .detail {
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: none;
   min-width: 0;
   padding: clamp(20px, 3.7vw, 48px);
   background: var(--surface);
