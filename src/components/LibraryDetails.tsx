@@ -189,7 +189,7 @@ function KeywordUsage({
                 <span className={styles.track} aria-hidden>
                   <i style={{ width: share * 100 + "%" }} />
                 </span>
-                {percent.format(share)}
+                <span className={styles.percentage}>{percent.format(share)}</span>
               </span>
             </td>
           </tr>

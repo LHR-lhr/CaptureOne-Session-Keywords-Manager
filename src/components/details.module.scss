@@ -169,10 +169,15 @@ tr:hover .arrow,
   opacity: 1;
 }
 .coverage {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+.percentage {
+  flex: 0 0 6ch;
+  text-align: right;
+  white-space: nowrap;
 }
 .track {
   width: clamp(18px, 4vw, 56px);
