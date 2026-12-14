@@ -41,6 +41,10 @@
     "detail": "统计详情",
     "welcome": "打开照片目录"
   },
+  "overview": {
+    "title": "目录总览",
+    "sessions": "会话数"
+  },
   "keyword": {
     "allKeywords": "所有关键词",
     "name": "关键词",

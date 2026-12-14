@@ -35,6 +35,11 @@ function pathSegments(path: string): Segment[] {
   return segments;
 }
 
+export function directoryName(path: string) {
+  const segments = pathSegments(path);
+  return segments[segments.length - 1]?.label ?? path;
+}
+
 export function buildSessionTree(
   sessions: SessionKeywords[],
   root: string | null,

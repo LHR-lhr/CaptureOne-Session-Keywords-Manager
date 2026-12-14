@@ -14,6 +14,7 @@
   min-width: 0;
   min-height: 0;
   padding: 14px 12px 10px;
+  overflow-y: auto;
   border-radius: 21px;
   color: var(--ink);
   :focus-visible {
@@ -106,7 +107,7 @@
 .listArea {
   flex: 1;
   overflow: auto;
-  min-height: 0;
+  min-height: 36px;
   scrollbar-color: var(--control-line) transparent;
 }
 .tree {
@@ -114,7 +115,8 @@
   min-width: 100%;
 }
 .treeRow,
-.keywordButton {
+.keywordButton,
+.overview {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -130,10 +132,23 @@
     background: var(--hover);
   }
   &[aria-selected="true"],
-  &[aria-current="true"] {
+  &[aria-current="true"],
+  &[aria-current="page"] {
     background: var(--selection);
     color: var(--ink);
     font-weight: 650;
+  }
+}
+.overview {
+  flex: none;
+  padding: 8px 10px;
+  margin-top: 12px;
+  font-weight: 550;
+  svg {
+    color: var(--accent);
+  }
+  + .navHeader {
+    padding-top: 14px;
   }
 }
 .treeRow {
@@ -294,6 +309,14 @@
   }
 }
 @media (max-height: 520px) {
+  .overview {
+    margin-top: 6px;
+    min-height: 30px;
+    padding-block: 5px;
+    + .navHeader {
+      padding-block: 8px;
+    }
+  }
   .photoSleeve {
     width: min(140px, 65%);
   }
@@ -322,21 +345,28 @@
   .sidebar {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     gap: 4px 10px;
   }
   .navHeader {
     display: none;
   }
   .search {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .overview {
+    grid-column: 1 / -1;
     margin: 0;
   }
   .listArea {
     grid-column: 1 / -1;
+    grid-row: 3;
   }
   .sidebar footer {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 4;
     margin: 0;
     padding: 0;
     border: 0;

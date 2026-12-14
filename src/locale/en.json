@@ -41,6 +41,10 @@
     "detail": "Statistics details",
     "welcome": "Open a photo directory"
   },
+  "overview": {
+    "title": "Directory overview",
+    "sessions": "Sessions"
+  },
   "keyword": {
     "allKeywords": "All Keywords",
     "name": "Keyword",

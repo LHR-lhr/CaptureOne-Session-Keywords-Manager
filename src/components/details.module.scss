@@ -25,7 +25,8 @@
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 13px;
   margin: 0 0 25px;
 }
@@ -37,6 +38,7 @@
   border-radius: 12px;
   background: var(--subtle);
   border: 1px solid var(--line);
+  overflow-wrap: anywhere;
   &:nth-child(2) {
     .metricIcon {
       color: var(--indigo);
@@ -101,6 +103,9 @@
     text-align: start;
     padding-inline-start: 20px;
     width: 49%;
+  }
+  thead th:first-child:nth-last-child(4) {
+    width: 34%;
   }
   td {
     font-variant-numeric: tabular-nums;
@@ -190,6 +195,27 @@ tr:hover .arrow,
     width: 45%;
   }
 }
+@media (max-width: 940px) {
+  .metrics:has(> :nth-child(3)) .metricIcon {
+    display: none;
+  }
+  .results:has(thead th:nth-child(4)) {
+    th,
+    td {
+      padding-inline: 6px;
+      overflow-wrap: anywhere;
+    }
+    thead th:first-child {
+      width: 29%;
+    }
+    thead th:nth-child(2) {
+      width: 20%;
+    }
+    .track {
+      display: none;
+    }
+  }
+}
 @media (max-width: 680px) {
   .metricIcon {
     display: none;
@@ -197,6 +223,22 @@ tr:hover .arrow,
   .metrics {
     gap: 8px;
     margin-bottom: 16px;
+  }
+  .metrics:has(> :nth-child(3)) {
+    .metric {
+      padding: 10px 7px;
+      align-items: stretch;
+      > div {
+        display: grid;
+        align-content: space-between;
+      }
+    }
+    dt {
+      font-size: 11px;
+    }
+    dd {
+      font-size: 21px;
+    }
   }
   .heading {
     margin-bottom: 15px;

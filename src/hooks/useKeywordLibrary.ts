@@ -24,7 +24,7 @@ export function useKeywordLibrary() {
   const [recovered, setRecovered] = useState(false);
   const [report, setReport] = useState<KeywordReport>(emptyReport);
   const [busy, setBusy] = useState<"scan" | "clear" | null>(null);
-  const [loadingReport, setLoadingReport] = useState(false);
+  const [loadingReport, setLoadingReport] = useState(true);
   const [error, setError] = useState<{
     code: string;
     retryRead: boolean;
@@ -118,6 +118,11 @@ export function useKeywordLibrary() {
         forceRefresh: force,
       });
       setSummary(result);
+      if (path !== lastPath) {
+        // Keep the previous directory's totals out of the new overview.
+        setReport(emptyReport);
+        setLoadingReport(true);
+      }
       setLastPath(path);
     });
   }

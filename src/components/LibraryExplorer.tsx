@@ -4,6 +4,7 @@ import {
   Aperture,
   FolderSearch,
   FolderTree,
+  LayoutDashboard,
   Search,
   Tag,
   Tags,
@@ -13,7 +14,11 @@ import { useTranslation } from "react-i18next";
 import type { KeywordReport } from "../types";
 import { buildSessionTree, indexKeywordSessions } from "./libraryIndex";
 import { SessionTree } from "./SessionTree";
-import { KeywordDetails, SessionDetails } from "./LibraryDetails";
+import {
+  DirectoryOverview,
+  KeywordDetails,
+  SessionDetails,
+} from "./LibraryDetails";
 import { PAGE_SIZE, Pagination } from "./Pagination";
 import alpineDawn from "../assets/alpine-dawn.webp";
 import styles from "./navigator.module.scss";
@@ -35,11 +40,14 @@ export function LibraryExplorer({
 }: Props) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<"sessions" | "keywords">("sessions");
+  const [overviewOpen, setOverviewOpen] = useState(true);
   const [sessionQuery, setSessionQuery] = useState("");
   const [keywordQuery, setKeywordQuery] = useState("");
   const [sessionPath, setSessionPath] = useState<string>();
   const [keywordId, setKeywordId] = useState<string>();
   const sessionsMode = mode === "sessions";
+  const hasLibrary = !!root || report.sessions.length > 0;
+  const showOverview = overviewOpen && hasLibrary;
   const query = sessionsMode ? sessionQuery : keywordQuery;
   const sessionNeedle = sessionQuery.trim().toLowerCase();
   const keywordNeedle = keywordQuery.trim().toLowerCase();
@@ -80,6 +88,9 @@ export function LibraryExplorer({
   );
   const keyword = keywords[keywordIndex];
   const keywordPage = Math.floor(keywordIndex / PAGE_SIZE);
+  const overviewVisible =
+    showOverview && (!loading || report.sessions.length > 0);
+  const usageVisible = overviewVisible || (sessionsMode && !!session);
   const keywordList = useRef<HTMLDivElement>(null);
   const sidebar = useRef<HTMLElement>(null);
   const focusSelection = useRef(false);
@@ -96,7 +107,22 @@ export function LibraryExplorer({
       focusSelection.current = false;
     }
     selectedButton?.scrollIntoView({ block: "nearest" });
-  }, [mode, keyword?.id, session?.path]);
+  }, [mode, showOverview, keyword?.id, session?.path]);
+
+  function browse(nextMode: typeof mode) {
+    setMode(nextMode);
+    setOverviewOpen(false);
+  }
+
+  function selectKeyword(id: string) {
+    browse("keywords");
+    setKeywordId(id);
+  }
+
+  function selectSession(path: string) {
+    browse("sessions");
+    setSessionPath(path);
+  }
 
   function navigateKeywords(event: KeyboardEvent) {
     let next: number;
@@ -117,24 +143,22 @@ export function LibraryExplorer({
         return;
     }
     event.preventDefault();
-    if (next !== keywordIndex) {
+    if (showOverview || next !== keywordIndex) {
       focusSelection.current = true;
-      setKeywordId(keywords[next].id);
+      selectKeyword(keywords[next].id);
     }
   }
 
   function openKeyword(id: string) {
     focusSelection.current = true;
     setKeywordQuery("");
-    setKeywordId(id);
-    setMode("keywords");
+    selectKeyword(id);
   }
 
   function openSession(path: string) {
     focusSelection.current = true;
     setSessionQuery("");
-    setSessionPath(path);
-    setMode("sessions");
+    selectSession(path);
   }
 
   const searchLabel = t(
@@ -161,19 +185,29 @@ export function LibraryExplorer({
         <nav className={styles.switcher} aria-label={t("view.grouping")}>
           <button
             aria-pressed={sessionsMode}
-            onClick={() => setMode("sessions")}
+            onClick={() => browse("sessions")}
           >
             <FolderTree size={16} />
             {t("view.bySession")}
           </button>
           <button
             aria-pressed={!sessionsMode}
-            onClick={() => setMode("keywords")}
+            onClick={() => browse("keywords")}
           >
             <Tags size={16} />
             {t("view.byKeyword")}
           </button>
         </nav>
+        {hasLibrary && (
+          <button
+            className={styles.overview}
+            aria-current={showOverview ? "page" : undefined}
+            onClick={() => setOverviewOpen(true)}
+          >
+            <LayoutDashboard size={16} aria-hidden />
+            {t("overview.title")}
+          </button>
+        )}
         <div className={styles.navHeader}>
           <h2>{t(sessionsMode ? "session.tree" : "keyword.allKeywords")}</h2>
           <span>{resultCount.toLocaleString()}</span>
@@ -187,9 +221,10 @@ export function LibraryExplorer({
               sessionsMode ? t("view.sessionPlaceholder") : searchLabel
             }
             value={query}
-            onChange={(e) =>
-              (sessionsMode ? setSessionQuery : setKeywordQuery)(e.target.value)
-            }
+            onChange={(e) => {
+              browse(mode);
+              (sessionsMode ? setSessionQuery : setKeywordQuery)(e.target.value);
+            }}
           />
         </label>
         <div className={styles.listArea}>
@@ -199,8 +234,8 @@ export function LibraryExplorer({
             <SessionTree
               key={sessionNeedle ? "search" : "browse"}
               roots={roots}
-              selectedPath={session?.path}
-              onSelect={setSessionPath}
+              selectedPath={showOverview ? undefined : session?.path}
+              onSelect={selectSession}
             />
           ) : (
             <div
@@ -217,9 +252,9 @@ export function LibraryExplorer({
                   return (
                     <button
                       key={term.id}
-                      aria-current={term.id === keyword?.id}
+                      aria-current={!showOverview && term.id === keyword?.id}
                       tabIndex={term.id === keyword?.id ? 0 : -1}
-                      onClick={() => setKeywordId(term.id)}
+                      onClick={() => selectKeyword(term.id)}
                       className={styles.keywordButton}
                     >
                       <Tag size={14} aria-hidden />
@@ -240,10 +275,10 @@ export function LibraryExplorer({
           <Pagination
             count={keywords.length}
             page={keywordPage}
-            onPage={(page) => setKeywordId(keywords[page * PAGE_SIZE].id)}
+            onPage={(page) => selectKeyword(keywords[page * PAGE_SIZE].id)}
           />
         )}
-        {(root || report.sessions.length > 0) && (
+        {hasLibrary && (
           <footer>
             <button className={styles.clear} disabled={busy} onClick={onClear}>
               <Trash2 size={14} />
@@ -252,42 +287,56 @@ export function LibraryExplorer({
           </footer>
         )}
       </aside>
-      <section
-        key={
-          sessionsMode
-            ? (session?.path ?? "no-session")
-            : (keyword?.id ?? "no-keyword")
-        }
-        className={styles.detail}
-        aria-label={t("view.detail")}
-      >
-        {sessionsMode && session ? (
-          <SessionDetails session={session} openKeyword={openKeyword} />
-        ) : !sessionsMode && keyword ? (
-          <KeywordDetails
-            keyword={keyword}
-            matches={matchesById.get(keyword.id) ?? []}
-            openSession={openSession}
-          />
-        ) : (
-          <div className={styles.empty}>
-            {needsDirectory ? (
-              <div className={styles.photoSleeve} aria-hidden="true">
-                <img src={alpineDawn} alt="" />
-                <span>
-                  <Aperture size={19} />
+      {!usageVisible && (
+        <section
+          key={sessionsMode ? "no-session" : `keyword:${keyword?.id}`}
+          className={styles.detail}
+          aria-label={t("view.detail")}
+        >
+          {!sessionsMode && keyword ? (
+            <KeywordDetails
+              keyword={keyword}
+              matches={matchesById.get(keyword.id) ?? []}
+              openSession={openSession}
+            />
+          ) : (
+            <div className={styles.empty}>
+              {needsDirectory ? (
+                <div className={styles.photoSleeve} aria-hidden="true">
+                  <img src={alpineDawn} alt="" />
+                  <span>
+                    <Aperture size={19} />
+                  </span>
+                </div>
+              ) : (
+                <span className={styles.emptyIcon}>
+                  <FolderSearch size={31} aria-hidden />
                 </span>
-              </div>
-            ) : (
-              <span className={styles.emptyIcon}>
-                <FolderSearch size={31} aria-hidden />
-              </span>
-            )}
-            <h1>{needsDirectory ? t("view.welcome") : emptyMessage}</h1>
-            {needsDirectory && <p>{t("view.noSessions")}</p>}
-          </div>
-        )}
-      </section>
+              )}
+              <h1>{needsDirectory ? t("view.welcome") : emptyMessage}</h1>
+              {needsDirectory && <p>{t("view.noSessions")}</p>}
+            </div>
+          )}
+        </section>
+      )}
+      {usageVisible && (
+        <section
+          key={overviewVisible ? "directory" : `session:${session?.path}`}
+          className={styles.detail}
+          aria-label={t(overviewVisible ? "overview.title" : "view.detail")}
+        >
+          {overviewVisible ? (
+            <DirectoryOverview
+              root={root}
+              report={report}
+              matchesById={matchesById}
+              openKeyword={openKeyword}
+            />
+          ) : session ? (
+            <SessionDetails session={session} openKeyword={openKeyword} />
+          ) : null}
+        </section>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -6,12 +6,13 @@ import {
   FolderOpen,
   Images,
   Layers,
+  LayoutDashboard,
   Tag,
   Tags,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { KeywordInfo, SessionKeywords } from "../types";
-import type { SessionMatch } from "./libraryIndex";
+import type { KeywordInfo, KeywordReport, SessionKeywords } from "../types";
+import { directoryName, type SessionMatch } from "./libraryIndex";
 import { Pagination, PAGE_SIZE } from "./Pagination";
 import styles from "./details.module.scss";
 
@@ -73,12 +74,13 @@ function Results<T>({
 }) {
   const { t } = useTranslation();
   const [requestedPage, setPage] = useState(0);
+  const results = useRef<HTMLElement>(null);
   const page = Math.max(
     0,
     Math.min(requestedPage, Math.ceil(items.length / PAGE_SIZE) - 1),
   );
   return (
-    <section className={styles.results}>
+    <section className={styles.results} ref={results}>
       <h2>{title}</h2>
       {!items.length ? (
         <div className={styles.emptyTable}>
@@ -103,10 +105,128 @@ function Results<T>({
                 .map(renderRow)}
             </tbody>
           </table>
-          <Pagination page={page} count={items.length} onPage={setPage} />
+          <Pagination
+            page={page}
+            count={items.length}
+            onPage={(next) => {
+              setPage(next);
+              results.current?.scrollIntoView({ block: "start" });
+            }}
+          />
         </>
       )}
     </section>
+  );
+}
+
+function KeywordUsage({
+  keywords,
+  taggedPhotos,
+  matchesById,
+  openKeyword,
+}: {
+  keywords: KeywordInfo[];
+  taggedPhotos: number;
+  matchesById?: Map<string, SessionMatch[]>;
+  openKeyword: (id: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const percent = new Intl.NumberFormat(i18n.language, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
+  return (
+    <Results
+      title={t("session.terms")}
+      items={keywords}
+      columns={[
+        t("keyword.name"),
+        ...(matchesById ? [t("overview.sessions")] : []),
+        t("keyword.photos"),
+        t("session.taggedShare"),
+      ]}
+      renderRow={(term) => {
+        const share = taggedPhotos ? term.photo_count / taggedPhotos : 0;
+        return (
+          <tr key={term.id}>
+            <th scope="row">
+              <button
+                className={styles.link}
+                onClick={() => openKeyword(term.id)}
+              >
+                <Tag size={14} aria-hidden />
+                {term.display_name}
+                <ArrowUpRight size={13} aria-hidden className={styles.arrow} />
+              </button>
+            </th>
+            {matchesById && (
+              <td>{(matchesById.get(term.id)?.length ?? 0).toLocaleString()}</td>
+            )}
+            <td>{term.photo_count.toLocaleString()}</td>
+            <td>
+              <span className={styles.coverage}>
+                <span className={styles.track} aria-hidden>
+                  <i style={{ width: share * 100 + "%" }} />
+                </span>
+                {percent.format(share)}
+              </span>
+            </td>
+          </tr>
+        );
+      }}
+    />
+  );
+}
+
+export function DirectoryOverview({
+  root,
+  report,
+  matchesById,
+  openKeyword,
+}: {
+  root: string | null;
+  report: KeywordReport;
+  matchesById: Map<string, SessionMatch[]>;
+  openKeyword: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  // A photo with multiple keywords contributes only once to the denominator.
+  const taggedPhotos = report.sessions.reduce(
+    (total, session) => total + session.tagged_photo_count,
+    0,
+  );
+  return (
+    <>
+      <Heading
+        icon={LayoutDashboard}
+        label={t("overview.title")}
+        name={root ? directoryName(root) : t("session.allSessions")}
+        path={root ?? undefined}
+      />
+      <dl className={styles.metrics}>
+        <Metric
+          icon={Layers}
+          label={t("overview.sessions")}
+          value={report.sessions.length}
+        />
+        <Metric
+          icon={Tags}
+          label={t("session.keywordCount")}
+          value={report.keywords.length}
+        />
+        <Metric
+          icon={Images}
+          label={t("session.taggedPhotos")}
+          value={taggedPhotos}
+        />
+      </dl>
+      <KeywordUsage
+        keywords={report.keywords}
+        taggedPhotos={taggedPhotos}
+        matchesById={matchesById}
+        openKeyword={openKeyword}
+      />
+    </>
   );
 }
 
@@ -117,11 +237,7 @@ export function SessionDetails({
   session: SessionKeywords;
   openKeyword: (id: string) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const percent = new Intl.NumberFormat(i18n.language, {
-    style: "percent",
-    maximumFractionDigits: 1,
-  });
+  const { t } = useTranslation();
   return (
     <>
       <Heading
@@ -142,44 +258,10 @@ export function SessionDetails({
           value={session.tagged_photo_count}
         />
       </dl>
-      <Results
-        title={t("session.terms")}
-        items={session.keywords}
-        columns={[
-          t("keyword.name"),
-          t("keyword.photos"),
-          t("session.taggedShare"),
-        ]}
-        renderRow={(term) => {
-          const share = term.photo_count / session.tagged_photo_count;
-          return (
-            <tr key={term.id}>
-              <th scope="row">
-                <button
-                  className={styles.link}
-                  onClick={() => openKeyword(term.id)}
-                >
-                  <Tag size={14} aria-hidden />
-                  {term.display_name}
-                  <ArrowUpRight
-                    size={13}
-                    aria-hidden
-                    className={styles.arrow}
-                  />
-                </button>
-              </th>
-              <td>{term.photo_count.toLocaleString()}</td>
-              <td>
-                <span className={styles.coverage}>
-                  <span className={styles.track} aria-hidden>
-                    <i style={{ width: share * 100 + "%" }} />
-                  </span>
-                  {percent.format(share)}
-                </span>
-              </td>
-            </tr>
-          );
-        }}
+      <KeywordUsage
+        keywords={session.keywords}
+        taggedPhotos={session.tagged_photo_count}
+        openKeyword={openKeyword}
       />
     </>
   );
