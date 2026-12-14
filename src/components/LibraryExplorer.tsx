@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import {
   Aperture,
@@ -41,6 +41,15 @@ export function LibraryExplorer({
   const { t } = useTranslation();
   const [mode, setMode] = useState<"sessions" | "keywords">("sessions");
   const [overviewOpen, setOverviewOpen] = useState(true);
+  const [keywordOrigin, setKeywordOrigin] = useState<{
+    // A null path identifies the directory overview, even if the root is a session.
+    sessionPath: string | null;
+    mode: typeof mode;
+    keywordQuery: string;
+    keywordId?: string;
+    trigger: HTMLButtonElement;
+    scrollTop: number;
+  }>();
   const [sessionQuery, setSessionQuery] = useState("");
   const [keywordQuery, setKeywordQuery] = useState("");
   const [sessionPath, setSessionPath] = useState<string>();
@@ -81,7 +90,8 @@ export function LibraryExplorer({
     () => indexKeywordSessions(report.sessions),
     [report.sessions],
   );
-  const session = sessions.find((s) => s.path === sessionPath) ?? sessions[0];
+  const selectedPath = keywordOrigin?.sessionPath ?? sessionPath;
+  const session = sessions.find((s) => s.path === selectedPath) ?? sessions[0];
   const keywordIndex = Math.max(
     0,
     keywords.findIndex((k) => k.id === keywordId),
@@ -91,9 +101,25 @@ export function LibraryExplorer({
   const overviewVisible =
     showOverview && (!loading || report.sessions.length > 0);
   const usageVisible = overviewVisible || (sessionsMode && !!session);
+  const canGoBack =
+    !!keywordOrigin &&
+    !usageVisible &&
+    keyword?.id === keywordId &&
+    (keywordOrigin.sessionPath === null ||
+      keywordOrigin.sessionPath === session?.path);
+  const directoryUsage =
+    overviewVisible || (canGoBack && keywordOrigin.sessionPath === null);
   const keywordList = useRef<HTMLDivElement>(null);
   const sidebar = useRef<HTMLElement>(null);
+  const usagePanel = useRef<HTMLElement>(null);
   const focusSelection = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!usageVisible || !keywordOrigin || !usagePanel.current) return;
+    usagePanel.current.scrollTop = keywordOrigin.scrollTop;
+    keywordOrigin.trigger.focus({ preventScroll: true });
+    setKeywordOrigin(undefined);
+  }, [usageVisible, keywordOrigin]);
 
   useEffect(() => {
     const selectedButton = keywordList.current?.querySelector<HTMLElement>(
@@ -112,6 +138,7 @@ export function LibraryExplorer({
   function browse(nextMode: typeof mode) {
     setMode(nextMode);
     setOverviewOpen(false);
+    setKeywordOrigin(undefined);
   }
 
   function selectKeyword(id: string) {
@@ -149,10 +176,39 @@ export function LibraryExplorer({
     }
   }
 
-  function openKeyword(id: string) {
+  function openKeyword(id: string, trigger: HTMLButtonElement) {
     focusSelection.current = true;
     setKeywordQuery("");
     selectKeyword(id);
+    if (usagePanel.current) {
+      setKeywordOrigin({
+        sessionPath: showOverview ? null : (session?.path ?? null),
+        mode,
+        keywordQuery,
+        keywordId,
+        trigger,
+        scrollTop: usagePanel.current.scrollTop,
+      });
+    }
+  }
+
+  function returnToUsage() {
+    if (!keywordOrigin) return;
+    setMode(keywordOrigin.mode);
+    setKeywordQuery(keywordOrigin.keywordQuery);
+    setKeywordId(keywordOrigin.keywordId);
+    setOverviewOpen(keywordOrigin.sessionPath === null);
+    if (keywordOrigin.sessionPath !== null) {
+      setSessionPath(keywordOrigin.sessionPath);
+    }
+  }
+
+  function openOverview() {
+    if (keywordOrigin?.sessionPath === null) returnToUsage();
+    else {
+      setKeywordOrigin(undefined);
+      setOverviewOpen(true);
+    }
   }
 
   function openSession(path: string) {
@@ -202,7 +258,7 @@ export function LibraryExplorer({
           <button
             className={styles.overview}
             aria-current={showOverview ? "page" : undefined}
-            onClick={() => setOverviewOpen(true)}
+            onClick={openOverview}
           >
             <LayoutDashboard size={16} aria-hidden />
             {t("overview.title")}
@@ -298,6 +354,14 @@ export function LibraryExplorer({
               keyword={keyword}
               matches={matchesById.get(keyword.id) ?? []}
               openSession={openSession}
+              back={
+                canGoBack
+                  ? {
+                      label: t(directoryUsage ? "overview.back" : "session.back"),
+                      onClick: returnToUsage,
+                    }
+                  : undefined
+              }
             />
           ) : (
             <div className={styles.empty}>
@@ -319,13 +383,16 @@ export function LibraryExplorer({
           )}
         </section>
       )}
-      {usageVisible && (
+      {/* Keep the source table mounted so Back restores its page and focused row. */}
+      {(usageVisible || canGoBack) && (
         <section
-          key={overviewVisible ? "directory" : `session:${session?.path}`}
+          key={directoryUsage ? "directory" : `session:${session?.path}`}
+          ref={usagePanel}
+          hidden={!usageVisible}
           className={styles.detail}
-          aria-label={t(overviewVisible ? "overview.title" : "view.detail")}
+          aria-label={t(directoryUsage ? "overview.title" : "view.detail")}
         >
-          {overviewVisible ? (
+          {directoryUsage ? (
             <DirectoryOverview
               root={root}
               report={report}

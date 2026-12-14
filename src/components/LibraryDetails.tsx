@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowUpRight,
+  ChevronLeft,
   FolderOpen,
   Images,
   Layers,
@@ -16,20 +17,38 @@ import { directoryName, type SessionMatch } from "./libraryIndex";
 import { Pagination, PAGE_SIZE } from "./Pagination";
 import styles from "./details.module.scss";
 
+interface BackAction {
+  label: string;
+  onClick: () => void;
+}
+
 function Heading({
   icon: Icon,
   label,
   name,
   path,
+  back,
 }: {
   icon: LucideIcon;
   label: string;
   name: string;
   path?: string;
+  back?: BackAction;
 }) {
   return (
     <header className={styles.heading}>
       <div className={styles.context}>
+        {back && (
+          <button
+            type="button"
+            className={styles.back}
+            onClick={back.onClick}
+            aria-label={back.label}
+            title={back.label}
+          >
+            <ChevronLeft size={16} aria-hidden />
+          </button>
+        )}
         <Icon size={16} aria-hidden />
         {label}
       </div>
@@ -119,6 +138,8 @@ function Results<T>({
   );
 }
 
+type OpenKeyword = (id: string, trigger: HTMLButtonElement) => void;
+
 function KeywordUsage({
   keywords,
   taggedPhotos,
@@ -128,7 +149,7 @@ function KeywordUsage({
   keywords: KeywordInfo[];
   taggedPhotos: number;
   matchesById?: Map<string, SessionMatch[]>;
-  openKeyword: (id: string) => void;
+  openKeyword: OpenKeyword;
 }) {
   const { t, i18n } = useTranslation();
   const percent = new Intl.NumberFormat(i18n.language, {
@@ -152,7 +173,7 @@ function KeywordUsage({
             <th scope="row">
               <button
                 className={styles.link}
-                onClick={() => openKeyword(term.id)}
+                onClick={(event) => openKeyword(term.id, event.currentTarget)}
               >
                 <Tag size={14} aria-hidden />
                 {term.display_name}
@@ -187,7 +208,7 @@ export function DirectoryOverview({
   root: string | null;
   report: KeywordReport;
   matchesById: Map<string, SessionMatch[]>;
-  openKeyword: (id: string) => void;
+  openKeyword: OpenKeyword;
 }) {
   const { t } = useTranslation();
   // A photo with multiple keywords contributes only once to the denominator.
@@ -235,7 +256,7 @@ export function SessionDetails({
   openKeyword,
 }: {
   session: SessionKeywords;
-  openKeyword: (id: string) => void;
+  openKeyword: OpenKeyword;
 }) {
   const { t } = useTranslation();
   return (
@@ -271,10 +292,12 @@ export function KeywordDetails({
   keyword,
   matches,
   openSession,
+  back,
 }: {
   keyword: KeywordInfo;
   matches: SessionMatch[];
   openSession: (path: string) => void;
+  back?: BackAction;
 }) {
   const { t } = useTranslation();
   return (
@@ -283,6 +306,7 @@ export function KeywordDetails({
         icon={Tag}
         label={t("keyword.overview")}
         name={keyword.display_name}
+        back={back}
       />
       <dl className={styles.metrics}>
         <Metric

@@ -43,6 +43,7 @@
   },
   "overview": {
     "title": "Directory overview",
+    "back": "Back to directory overview",
     "sessions": "Sessions"
   },
   "keyword": {
@@ -59,6 +60,7 @@
     "keywordCount": "Distinct keywords",
     "tree": "Session folders",
     "overview": "Session overview",
+    "back": "Back to session overview",
     "taggedPhotos": "Photos with keywords",
     "terms": "Keyword usage",
     "taggedShare": "Share of tagged photos",
