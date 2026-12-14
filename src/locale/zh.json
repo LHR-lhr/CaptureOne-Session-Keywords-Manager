@@ -32,6 +32,7 @@
     "next": "下一页",
     "grouping": "统计视图",
     "searchSessions": "搜索会话名称或路径",
+    "sessionPlaceholder": "搜索会话",
     "searchKeywords": "搜索关键词",
     "noMatches": "没有匹配结果。",
     "noSessions": "选择包含 Capture One 会话的文件夹，即可浏览关键词。",

@@ -1,66 +1,92 @@
 :root {
   color-scheme: light;
-  --canvas: #f3f6fc;
-  --surface: #fff;
-  --subtle: #f0f4fa;
-  --hover: #e7effa;
-  --sidebar: #eaf0f9;
-  --inset: #dce5f2;
-  --line: #d2deed;
-  --control-line: #adbed5;
-  --ink: #172943;
-  --muted: #4d617c;
-  --accent: #174fb3;
-  --primary: #205acf;
-  --primary-hover: #1649b0;
-  --on-primary: #fff;
-  --focus: #2064d5;
-  --selection: #d7e7ff;
-  --blue-tint: #e8f2ff;
-  --blue-chip: #d0e3ff;
-  --indigo-tint: #eef0ff;
-  --indigo-chip: #dde1ff;
-  --indigo: #4a4eaa;
-  --bar: #3875dc;
-  --error-ink: #923a19;
-  --error-bg: #fff0e8;
+  --canvas: #e9edf2;
+  --surface: #fcfcfd;
+  --subtle: #f2f3f6;
+  --hover: #e6eaf0;
+  --inset: #dbe0e7;
+  --line: #dce0e6;
+  --control-line: #bac2ce;
+  --ink: #202632;
+  --muted: #525e70;
+  --accent: #205db3;
+  --primary: #2462bd;
+  --primary-hover: #194f9e;
+  --on-primary: white;
+  --focus: #1e67c5;
+  --selection: #d4e4f9;
+  --blue-tint: #eef4fc;
+  --blue-chip: #dce9fa;
+  --indigo-chip: #eae6f7;
+  --indigo: #695399;
+  --bar: #5887c9;
+  --error-ink: #963c25;
+  --error-bg: #fff1eb;
+  --glass-tint: rgb(250 252 255 / 53%);
+  --glass-edge: rgb(255 255 255 / 82%);
+  --glass-shadow: 0 1px 2px rgb(29 45 70 / 10%), 0 5px 18px rgb(29 45 70 / 7%);
+  --wash: radial-gradient(ellipse at 0% 12%, #cedff0, transparent 55%),
+    radial-gradient(ellipse at 12% 100%, #e7d9d4, transparent 52%);
 }
 
 @mixin dark-palette {
   color-scheme: dark;
-  --canvas: #0e1625;
-  --surface: #182438;
-  --subtle: #1b2a40;
-  --hover: #223651;
-  --sidebar: #131f32;
-  --inset: #0c1729;
-  --line: #2c405a;
-  --control-line: #516783;
-  --ink: #e5eeff;
-  --muted: #a6b9d3;
-  --accent: #91beff;
-  --primary: #2a60cf;
-  --primary-hover: #336bdc;
-  --on-primary: #fff;
-  --focus: #79b1ff;
-  --selection: #203d65;
-  --blue-tint: #172d49;
-  --blue-chip: #254773;
-  --indigo-tint: #242b49;
-  --indigo-chip: #353f68;
-  --indigo: #bcc6ff;
-  --bar: #72a9ff;
-  --error-ink: #ffb998;
-  --error-bg: #3a2729;
+  --canvas: #20252e;
+  --surface: #20242c;
+  --subtle: #292e37;
+  --hover: #333b47;
+  --inset: #353c48;
+  --line: #383f4b;
+  --control-line: #606b7a;
+  --ink: #f0f2f5;
+  --muted: #b4bdc9;
+  --accent: #a2c6ff;
+  --primary: #a2c6ff;
+  --primary-hover: #bad5ff;
+  --on-primary: #122e53;
+  --focus: #a2c6ff;
+  --selection: #364e70;
+  --blue-tint: #25354a;
+  --blue-chip: #324761;
+  --indigo-chip: #403951;
+  --indigo: #d5bff6;
+  --bar: #8bb6f2;
+  --error-ink: #ffb89e;
+  --error-bg: #482f29;
+  --glass-tint: rgb(38 44 54 / 70%);
+  --glass-edge: rgb(236 242 255 / 18%);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 28%), 0 5px 18px rgb(0 0 0 / 16%);
+  --wash: radial-gradient(ellipse at 0% 12%, #374861, transparent 55%),
+    radial-gradient(ellipse at 12% 100%, #453c41, transparent 52%);
 }
 
-:root[data-theme="dark"] {
+:root:where([data-theme="dark"]) {
   @include dark-palette;
 }
 
-// System mode responds live without storing the operating system's current choice.
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+  :root:where(:not([data-theme="light"], [data-theme="dark"])) {
     @include dark-palette;
+  }
+}
+
+// Preserve a solid surface on WebViews that cannot sample the backdrop.
+:root {
+  --glass-fill: var(--subtle);
+  --glass-filter: none;
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    --glass-fill: var(--glass-tint);
+    --glass-filter: blur(22px) saturate(135%);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    --glass-fill: var(--surface);
+    --glass-filter: none;
+    --glass-edge: var(--control-line);
+    --wash: none;
+  }
+  @media (prefers-contrast: more) {
+    --line: currentColor;
+    --muted: var(--ink);
+    --control-line: var(--ink);
   }
 }

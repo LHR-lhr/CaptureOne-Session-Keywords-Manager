@@ -32,6 +32,7 @@
     "next": "Next",
     "grouping": "Statistics view",
     "searchSessions": "Search sessions by name or path",
+    "sessionPlaceholder": "Search sessions",
     "searchKeywords": "Search keywords",
     "noMatches": "No matches.",
     "noSessions": "Choose a folder containing Capture One sessions to browse its keywords.",

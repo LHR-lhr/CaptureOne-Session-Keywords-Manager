@@ -21,17 +21,25 @@ export function Toolbar({ busy, path, onSelect, onRescan }: ToolbarProps) {
         <strong>{t("app.title")}</strong>
         <span title={path ?? undefined}>{path ?? "Capture One"}</span>
       </div>
-      <ThemeSelect />
-      {path && (
-        <button className={styles.secondary} disabled={busy} onClick={onRescan}>
-          <RefreshCw size={15} />
-          {t("scan.reScan")}
+      <div className={styles.actions}>
+        <ThemeSelect />
+        {path && (
+          <button
+            className={styles.secondary}
+            disabled={busy}
+            onClick={onRescan}
+            aria-label={t("scan.reScan")}
+            title={t("scan.reScan")}
+          >
+            <RefreshCw size={15} aria-hidden />
+            <span>{t("scan.reScan")}</span>
+          </button>
+        )}
+        <button className={styles.primary} disabled={busy} onClick={onSelect}>
+          <FolderOpen size={16} aria-hidden />
+          {t("scan.selectPath")}
         </button>
-      )}
-      <button className={styles.primary} disabled={busy} onClick={onSelect}>
-        <FolderOpen size={16} />
-        {t("scan.selectPath")}
-      </button>
+      </div>
     </header>
   );
 }

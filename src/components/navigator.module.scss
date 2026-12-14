@@ -1,18 +1,20 @@
 .workspace {
   display: grid;
-  grid-template-columns: clamp(238px, 28%, 326px) minmax(0, 1fr);
+  grid-template-columns: clamp(238px, 25%, 300px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 14px 14px;
   flex: 1;
   min-height: 0;
 }
 .sidebar {
+  @include glass-surface;
   display: flex;
   flex-direction: column;
   gap: 0;
   min-width: 0;
   min-height: 0;
-  padding: 20px 14px 10px;
-  border-inline-end: 1px solid var(--line);
-  background: var(--sidebar);
+  padding: 14px 12px 10px;
+  border-radius: 21px;
   color: var(--ink);
   :focus-visible {
     outline-color: var(--focus);
@@ -27,7 +29,7 @@
 .switcher {
   display: flex;
   flex: none;
-  border-radius: 10px;
+  border-radius: 99px;
   padding: 3px;
   background: var(--inset);
   button {
@@ -37,8 +39,8 @@
     justify-content: center;
     gap: 6px;
     border: 0;
-    border-radius: 7px;
-    padding: 9px 3px;
+    border-radius: 99px;
+    padding: 8px 3px;
     color: var(--muted);
     background: transparent;
     font-size: 12px;
@@ -50,6 +52,7 @@
     &[aria-pressed="true"] {
       color: var(--accent);
       background: var(--surface);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
     }
   }
 }
@@ -65,7 +68,7 @@
     margin: 0;
   }
   > span {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -75,12 +78,15 @@
   align-items: center;
   gap: 8px;
   border: 1px solid var(--control-line);
-  border-radius: 7px;
+  border-radius: 11px;
   padding: 0 10px;
   margin: 0 3px 13px;
   color: var(--muted);
+  background: var(--glass-fill);
   &:focus-within {
     border-color: var(--focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
   }
   input {
     width: 100%;
@@ -115,7 +121,7 @@
   min-height: 36px;
   color: var(--ink);
   font-size: 13px;
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: pointer;
   background: transparent;
   border: 0;
@@ -127,7 +133,7 @@
   &[aria-current="true"] {
     background: var(--selection);
     color: var(--ink);
-    box-shadow: inset 3px 0 var(--bar);
+    font-weight: 650;
   }
 }
 .treeRow {
@@ -159,7 +165,7 @@
 .keywordButton small {
   margin-inline-start: auto;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 99px;
   font-size: 11px;
   color: var(--accent);
   background: var(--blue-chip);
@@ -212,10 +218,10 @@
   button {
     display: grid;
     place-items: center;
-    border: 1px solid currentColor;
+    border: 1px solid var(--control-line);
     color: inherit;
     background: transparent;
-    border-radius: 6px;
+    border-radius: 99px;
     height: 26px;
     width: 28px;
   }
@@ -225,7 +231,9 @@
   overflow: auto;
   min-width: 0;
   padding: clamp(20px, 3.7vw, 48px);
-  background: var(--canvas);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 21px;
 }
 .empty {
   display: grid;
@@ -234,7 +242,7 @@
   text-align: center;
   height: 100%;
   min-height: 160px;
-  > span {
+  > .emptyIcon {
     width: 68px;
     height: 68px;
     border-radius: 20px;
@@ -244,19 +252,57 @@
     color: var(--accent);
   }
   h1 {
-    font-size: 21px;
-    margin: 18px 0 4px;
+    font-size: clamp(21px, 2.5vw, 29px);
+    letter-spacing: -0.035em;
+    margin: 20px 0 6px;
   }
   p {
     font-size: 13px;
     line-height: 1.7;
     color: var(--muted);
     margin: 0;
+    max-width: 44ch;
+    text-wrap: balance;
+  }
+}
+.photoSleeve {
+  position: relative;
+  width: min(224px, 76%);
+  aspect-ratio: 1.55;
+  border-radius: 12px;
+  background: var(--inset);
+  margin: 8px 0 7px;
+  img {
+    display: block;
+    width: 95%;
+    height: 95%;
+    object-fit: cover;
+    border: 4px solid #f6f5f1;
+    border-radius: 8px;
+    transform: translate(3%, -6%) rotate(-6deg);
+    box-shadow: 0 3px 9px rgb(23 30 48 / 22%);
+  }
+  > span {
+    @include glass-surface;
+    position: absolute;
+    inset: 66% -2% -2%;
+    display: grid;
+    align-items: center;
+    padding-inline: 12px;
+    border-radius: 6px 6px 13px 13px;
+    color: var(--ink);
+  }
+}
+@media (max-height: 520px) {
+  .photoSleeve {
+    width: min(140px, 65%);
   }
 }
 @media (max-width: 760px) {
   .workspace {
     grid-template-columns: 210px minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 8px 8px;
   }
   .sidebar {
     padding: 13px 8px 8px;
@@ -275,7 +321,7 @@
   }
   .sidebar {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 4px 10px;
   }

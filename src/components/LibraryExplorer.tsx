@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import {
+  Aperture,
   FolderSearch,
   FolderTree,
   Search,
@@ -14,6 +15,7 @@ import { buildSessionTree, indexKeywordSessions } from "./libraryIndex";
 import { SessionTree } from "./SessionTree";
 import { KeywordDetails, SessionDetails } from "./LibraryDetails";
 import { PAGE_SIZE, Pagination } from "./Pagination";
+import alpineDawn from "../assets/alpine-dawn.webp";
 import styles from "./navigator.module.scss";
 
 interface Props {
@@ -176,12 +178,14 @@ export function LibraryExplorer({
           <h2>{t(sessionsMode ? "session.tree" : "keyword.allKeywords")}</h2>
           <span>{resultCount.toLocaleString()}</span>
         </div>
-        <label className={styles.search}>
+        <label className={styles.search} title={searchLabel}>
           <Search size={15} aria-hidden />
           <input
             type="search"
             aria-label={searchLabel}
-            placeholder={searchLabel}
+            placeholder={
+              sessionsMode ? t("view.sessionPlaceholder") : searchLabel
+            }
             value={query}
             onChange={(e) =>
               (sessionsMode ? setSessionQuery : setKeywordQuery)(e.target.value)
@@ -267,9 +271,18 @@ export function LibraryExplorer({
           />
         ) : (
           <div className={styles.empty}>
-            <span>
-              <FolderSearch size={31} />
-            </span>
+            {needsDirectory ? (
+              <div className={styles.photoSleeve} aria-hidden="true">
+                <img src={alpineDawn} alt="" />
+                <span>
+                  <Aperture size={19} />
+                </span>
+              </div>
+            ) : (
+              <span className={styles.emptyIcon}>
+                <FolderSearch size={31} aria-hidden />
+              </span>
+            )}
             <h1>{needsDirectory ? t("view.welcome") : emptyMessage}</h1>
             {needsDirectory && <p>{t("view.noSessions")}</p>}
           </div>
